@@ -1,8 +1,8 @@
 # Code Guardian
 
-Um sistema de agentes que revisa Pull Requests e, mais pra frente, vai ajudar a
-investigar incidentes. A ideia central e ter varios agentes especializados
-trabalhando juntos, em vez de um unico modelo tentando dar conta de tudo.
+Um sistema de agentes que revisa Pull Requests e investiga incidentes. A ideia
+central e ter varios agentes especializados trabalhando juntos, em vez de um unico
+modelo tentando dar conta de tudo.
 
 E um projeto de estudo. Uso so arquivos de exemplo, nada de dado real de empresa.
 
@@ -20,6 +20,21 @@ resultado, e ele continua ate terminar. Quem executa as acoes e o codigo, nao o
 modelo. O modelo so pede.
 
 ## Como ta montado
+
+```
+Fluxo de PR (reviewers em paralelo):
+
+    PR --> [seguranca] [estilo] [testes] --> veredito --> aprovacao humana --> merge
+
+Fluxo de incidente (agentes em cadeia):
+
+    alerta --> logs --> metricas --> deploys --> causa raiz
+                                                     |
+                      leve/mediano:  corretor propoe o fix --> quality gate --> aprovacao --> aplica
+                      grave:         escala pra um humano
+
+    (nada que escreve roda sem aprovacao; cada passo vai pra uma trilha de auditoria)
+```
 
 Fluxo de PR:
 
