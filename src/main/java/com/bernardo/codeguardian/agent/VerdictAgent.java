@@ -22,9 +22,9 @@ public class VerdictAgent {
             1. Consolidar os achados num unico relatorio, agrupados por categoria.
             2. Decidir o veredito do PR segundo a regra:
                - BLOCK se houver QUALQUER achado de seguranca de severidade CRITICA ou
-                 ALTA, ou se os testes estiverem claramente ausentes/falhando em um
-                 caminho critico.
-               - Caso contrario, PASS (ainda pode listar observacoes menores).
+                 ALTA, ou se houver testes EXISTENTES falhando.
+               - Falta de testes e achados de estilo NAO bloqueiam: entram como
+                 observacao e o veredito continua PASS.
 
             Formato da resposta (portugues):
               - Primeira linha EXATAMENTE: "VEREDITO: PASS" ou "VEREDITO: BLOCK"

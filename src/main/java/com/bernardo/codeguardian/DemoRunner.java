@@ -1,6 +1,6 @@
 package com.bernardo.codeguardian;
 
-import com.bernardo.codeguardian.incident.IncidentOrchestrator;
+import com.bernardo.codeguardian.incident.IncidentResponsePipeline;
 import com.bernardo.codeguardian.orchestration.PullRequestPipeline;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -15,14 +15,14 @@ import org.springframework.stereotype.Component;
 public class DemoRunner implements CommandLineRunner {
 
     private final PullRequestPipeline prPipeline;
-    private final IncidentOrchestrator incidentOrchestrator;
+    private final IncidentResponsePipeline incidentPipeline;
     private final String demo;
 
     public DemoRunner(PullRequestPipeline prPipeline,
-                      IncidentOrchestrator incidentOrchestrator,
+                      IncidentResponsePipeline incidentPipeline,
                       @Value("${codeguardian.demo:pr}") String demo) {
         this.prPipeline = prPipeline;
-        this.incidentOrchestrator = incidentOrchestrator;
+        this.incidentPipeline = incidentPipeline;
         this.demo = demo;
     }
 
@@ -49,12 +49,13 @@ public class DemoRunner implements CommandLineRunner {
 
     private void runIncident() {
         System.out.println();
-        System.out.println("============ CODE GUARDIAN - Investigacao de Incidente ============");
-        System.out.println("Agentes em cadeia: logs -> metricas -> mudancas -> causa raiz ...");
+        System.out.println("============ CODE GUARDIAN - Resposta a Incidente ============");
+        System.out.println("Investiga (logs -> metricas -> mudancas -> causa raiz), e se for");
+        System.out.println("leve/mediano o corretor propoe o fix, que volta pro quality gate.");
         System.out.println();
-        System.out.println(incidentOrchestrator.investigate());
+        System.out.println(incidentPipeline.run());
         System.out.println();
-        System.out.println("===================================================================");
+        System.out.println("==============================================================");
         System.out.println();
     }
 }

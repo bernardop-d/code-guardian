@@ -27,5 +27,8 @@ application-local.properties
 ### Trilha de auditoria (gerada em runtime) ###
 audit/
 
+### Correcoes propostas pelo agente corretor (geradas em runtime) ###
+proposed-fix/
+
 ### Notas locais de ferramenta ###
 CLAUDE.md

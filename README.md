@@ -33,6 +33,12 @@ Fluxo de PR:
 Tudo que acontece vai pra um log de auditoria, com um id por execucao, pra conseguir
 rastrear depois qual agente decidiu o que.
 
+Tem tambem um fluxo de incidente: outros agentes investigam (log, metricas, deploys
+recentes) ate chegar numa causa raiz. Se o problema for leve ou mediano e a confianca
+for boa, um agente corretor propoe o conserto e manda ele de volta pro mesmo quality
+gate. Se passar na revisao, aplicar ainda depende de alguem aprovar. Se for grave, ele
+nem tenta corrigir sozinho: escala pra um humano.
+
 O orquestrador e codigo normal, nao um agente. O gatilho ja diz qual fluxo e, entao
 nao faz sentido gastar um modelo so pra decidir isso.
 
@@ -42,7 +48,7 @@ nao faz sentido gastar um modelo so pra decidir isso.
 - [x] Os tres reviewers rodando em paralelo + o agente de veredito
 - [x] Aprovacao humana antes de qualquer escrita e log de auditoria
 - [x] Fluxo de incidente (logs, metricas, mudancas recentes, causa raiz)
-- [ ] Um agente que corrige incidentes simples e abre um PR (que volta pro quality gate)
+- [x] Um agente que corrige incidentes simples e abre um PR (que volta pro quality gate)
 - [ ] Webhook pra rodar no PR de verdade no GitHub
 
 ## Stack
@@ -85,4 +91,10 @@ dados de exemplo em samples-incident/):
 ```
 
 Aqui os agentes rodam em sequencia, nao em paralelo: cada um depende do que o anterior
-achou (o de metricas usa o que o log mostrou, e assim por diante).
+achou (o de metricas usa o que o log mostrou, e assim por diante). No fim, se o
+incidente for leve/mediano, o corretor gera o conserto e manda pro quality gate. Pra
+simular a aprovacao e ver a correcao sendo "aplicada":
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--codeguardian.demo=incident" "-Dspring-boot.run.jvmArguments=-Dcodeguardian.human.auto-approve=true"
+```

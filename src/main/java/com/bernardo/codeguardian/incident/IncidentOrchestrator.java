@@ -39,7 +39,7 @@ public class IncidentOrchestrator {
         this.audit = audit;
     }
 
-    public String investigate() {
+    public IncidentOutcome investigate() {
         String runId = UUID.randomUUID().toString().substring(0, 8);
         audit.record(runId, "INICIO", "sistema", "Iniciando investigacao de incidente");
 
@@ -80,12 +80,6 @@ public class IncidentOrchestrator {
                 %s
                 """.formatted(logFindings, metricsFindings, changesFindings));
         audit.record(runId, "CAUSA_RAIZ", rootCauseAgent.displayName(), "Causa raiz formulada");
-        audit.record(runId, "FIM", "sistema", "Investigacao concluida");
-
-        return """
-                %s
-
-                (Trilha de auditoria em %s | runId=%s)
-                """.formatted(rootCause, audit.file(), runId);
+        return new IncidentOutcome(runId, rootCause);
     }
 }

@@ -1,5 +1,6 @@
 package com.bernardo.codeguardian.tools;
 
+import com.bernardo.codeguardian.orchestration.ReviewWorkspace;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
@@ -8,45 +9,47 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 
 /**
- * Ferramentas de leitura de codigo, COMPARTILHADAS por todos os agentes reviewers.
+ * Ferramentas de leitura de codigo, compartilhadas por todos os reviewers.
  *
- * Lembre da mecanica do tool-calling: o modelo NAO executa nada. Ele devolve um
- * pedido de tool call; o Spring AI chama estes metodos (o "seu codigo") e o retorno
- * volta para o modelo. O bean e stateless e thread-safe, entao os tres reviewers
- * podem usa-lo em paralelo sem problema.
+ * O modelo nao executa nada: ele pede uma tool call, o Spring AI chama estes metodos
+ * e o retorno volta pro modelo. O bean e stateless e thread-safe, entao os tres
+ * reviewers podem usar em paralelo. A pasta revisada vem do ReviewWorkspace.
  */
 @Component
 public class CodeReadTools {
 
-    /** Raiz do projeto: tudo e lido relativo a este diretorio. */
-    private final Path projectRoot = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+    private final ReviewWorkspace workspace;
 
-    @Tool(description = "Lista os arquivos de codigo disponiveis para revisao na pasta 'samples'. "
+    public CodeReadTools(ReviewWorkspace workspace) {
+        this.workspace = workspace;
+    }
+
+    @Tool(description = "Lista os arquivos de codigo disponiveis para revisao. "
             + "Use primeiro para descobrir o que revisar.")
     public String listChangedFiles() {
-        Path dir = projectRoot.resolve("samples");
+        Path dir = workspace.reviewDir();
         if (!Files.isDirectory(dir)) {
-            return "A pasta samples/ nao existe.";
+            return "A pasta de revisao (" + dir + ") nao existe.";
         }
         try (Stream<Path> stream = Files.list(dir)) {
             var files = stream.filter(Files::isRegularFile)
-                    .map(p -> projectRoot.relativize(p).toString().replace('\\', '/'))
+                    .map(p -> workspace.projectRoot().relativize(p).toString().replace('\\', '/'))
                     .sorted()
                     .toList();
-            return files.isEmpty() ? "Nenhum arquivo em samples/." : String.join("\n", files);
+            return files.isEmpty() ? "Nenhum arquivo para revisar." : String.join("\n", files);
         } catch (Exception e) {
             return "ERRO ao listar arquivos: " + e.getMessage();
         }
     }
 
-    @Tool(description = "Le e retorna o conteudo de um arquivo do projeto, dado o caminho relativo "
-            + "(ex: 'samples/VulnerableService.java'). O conteudo vem com numeros de linha para "
-            + "voce poder citar a linha exata de cada ponto.")
+    @Tool(description = "Le e retorna o conteudo de um arquivo, dado o caminho relativo "
+            + "(ex: 'samples/VulnerableService.java'). Vem com numeros de linha para voce "
+            + "poder citar a linha exata de cada ponto.")
     public String readFile(String relativePath) {
         try {
-            Path target = projectRoot.resolve(relativePath).normalize();
-            // Guard contra path traversal: nao deixa sair da raiz do projeto.
-            if (!target.startsWith(projectRoot)) {
+            Path root = workspace.projectRoot();
+            Path target = root.resolve(relativePath).normalize();
+            if (!target.startsWith(root)) {
                 return "ERRO: caminho fora do projeto nao e permitido: " + relativePath;
             }
             if (!Files.isRegularFile(target)) {
