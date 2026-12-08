@@ -124,3 +124,7 @@ simular a aprovacao e ver a correcao sendo "aplicada":
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--codeguardian.demo=incident" "-Dspring-boot.run.jvmArguments=-Dcodeguardian.human.auto-approve=true"
 ```
+
+## Licenca
+
+MIT. Da pra usar o codigo a vontade; veja o arquivo LICENSE.
