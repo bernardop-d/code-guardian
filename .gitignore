@@ -21,3 +21,9 @@ Thumbs.db
 *.log
 application-local.properties
 .env
+
+### Trilha de auditoria (gerada em runtime) ###
+audit/
+
+### Notas locais de ferramenta ###
+CLAUDE.md

@@ -1,20 +1,20 @@
 package com.bernardo.codeguardian;
 
-import com.bernardo.codeguardian.orchestration.ReviewOrchestrator;
+import com.bernardo.codeguardian.orchestration.PullRequestPipeline;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * Demo da Fase 1: dispara o quality gate de PR (3 reviewers em paralelo + Veredito)
- * sobre a pasta samples/ e imprime o veredito consolidado.
+ * Demo: dispara o quality gate de PR completo (3 reviewers em paralelo -> veredito
+ * -> gate human-in-the-loop) sobre a pasta samples/ e imprime o resultado.
  */
 @Component
 public class ReviewRunner implements CommandLineRunner {
 
-    private final ReviewOrchestrator orchestrator;
+    private final PullRequestPipeline pipeline;
 
-    public ReviewRunner(ReviewOrchestrator orchestrator) {
-        this.orchestrator = orchestrator;
+    public ReviewRunner(PullRequestPipeline pipeline) {
+        this.pipeline = pipeline;
     }
 
     @Override
@@ -24,10 +24,10 @@ public class ReviewRunner implements CommandLineRunner {
         System.out.println("Revisores especialistas rodando em paralelo sobre samples/ ...");
         System.out.println();
 
-        String veredito = orchestrator.reviewPullRequest(
+        String resultado = pipeline.run(
                 "Revise o Pull Request: analise todos os arquivos disponiveis para revisao.");
 
-        System.out.println(veredito);
+        System.out.println(resultado);
         System.out.println();
         System.out.println("============================================================");
         System.out.println();

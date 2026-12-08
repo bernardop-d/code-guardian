@@ -1,93 +1,78 @@
 # Code Guardian
 
-Orquestrador de **agentes de engenharia**: um sistema multi-agente que (1) revisa
-Pull Requests nos _quality gates_ e (2) investiga e corrige incidentes leves/medianos
-— com os dois fluxos conectados num ciclo fechado.
+Um sistema de agentes que revisa Pull Requests e, mais pra frente, vai ajudar a
+investigar incidentes. A ideia central e ter varios agentes especializados
+trabalhando juntos, em vez de um unico modelo tentando dar conta de tudo.
 
-Projeto pessoal de estudo e portfólio. Usa **dados sintéticos** — nunca dados reais
-de nenhuma empresa.
+E um projeto de estudo. Uso so arquivos de exemplo, nada de dado real de empresa.
 
-## Por que multi-agente?
+## A ideia
 
-Em vez de um único agente "faz-tudo" com dezenas de ferramentas, o sistema usa
-**especialistas focados**: cada agente tem uma identidade enxuta e poucas ferramentas.
-Isso reduz o espaço de decisão a cada passo do loop e melhora a qualidade das decisões
-— o mesmo motivo pelo qual um hospital tem especialistas em vez de um único super-clínico.
+Em vez de jogar o codigo inteiro num prompt gigante e pedir "acha os problemas",
+cada agente cuida de uma coisa so: um olha seguranca, outro estilo, outro testes.
+Cada um tem um prompt curto e poucas ferramentas. Na pratica isso da uma resposta
+melhor do que um agente faz-tudo, porque a cada passo ele tem menos opcoes e um
+objetivo claro.
 
-## O que é um "agente" aqui
+Um agente aqui nao e so uma chamada de API. Ele roda num loop: o modelo pede uma
+ferramenta (listar arquivos, ler um arquivo), o meu codigo executa, devolve o
+resultado, e ele continua ate terminar. Quem executa as acoes e o codigo, nao o
+modelo. O modelo so pede.
 
-Um agente é um **loop** onde o modelo decide o próximo passo a cada rodada, usando
-**ferramentas** (ações que o nosso código executa quando o modelo pede). Isso é
-diferente de uma chamada de API única: o modelo devolve um _pedido de tool call_,
-o nosso código executa, devolve o resultado, e o loop continua.
+## Como ta montado
 
-## Arquitetura (visão geral)
+Fluxo de PR:
 
-```
-Gatilho (PR / Incidente)
-        │
-   Orquestrador  (roteia, dispara, agrega)
-        ├── Fluxo PR (paralelo):  Segurança · Estilo · Testes  → Veredito (fan-in)
-        └── Fluxo Incidente (seq.): Logs · Métricas · Mudanças · Causa-raiz · Corretor
-        │
-   Gate human-in-the-loop  (antes de qualquer escrita: merge / aplicar patch)
-        │
-   Relatório + trilha de auditoria
-```
+1. Chega um PR.
+2. Um orquestrador dispara os tres reviewers (seguranca, estilo, testes) em paralelo.
+3. Cada um le os arquivos e devolve o que achou.
+4. Um agente de veredito junta os tres relatorios e decide: passa ou trava.
+5. Se passar, o merge so acontece depois que alguem aprova. Nada que escreve roda
+   sozinho.
 
-O **Corretor** é o único agente que escreve código; por isso ele nunca aplica nada
-direto — abre um PR que passa pelo próprio Quality Gate e espera aprovação humana.
+Tudo que acontece vai pra um log de auditoria, com um id por execucao, pra conseguir
+rastrear depois qual agente decidiu o que.
 
-## Status: Fase 1 ✅
+O orquestrador e codigo normal, nao um agente. O gatilho ja diz qual fluxo e, entao
+nao faz sentido gastar um modelo so pra decidir isso.
 
-Quality Gate de PR completo: **três reviewers especialistas** (Segurança, Estilo,
-Testes) rodam **em paralelo** (fan-out, via virtual threads), e o agente **Veredito**
-consolida os relatórios e decide `PASS`/`BLOCK` (fan-in). O orquestrador é código
-determinístico — o gatilho já diz qual fluxo é, então não se gasta um LLM só para rotear.
+## O que ja ta pronto
 
-Cada agente tem identidade enxuta e usa as ferramentas `listChangedFiles` e `readFile`
-(tool-calling) para buscar o código — nenhum recebe o código no prompt.
-
-### Roadmap
-- [x] **Fase 0** — 1 agente (Segurança) + tool-calling ponta a ponta
-- [x] **Fase 1** — 3 reviewers (Segurança, Estilo, Testes) em paralelo + agente Veredito
-- [ ] **Fase 2** — gate human-in-the-loop + trilha de auditoria
-- [ ] **Fase 3** — fluxo de incidente (até causa-raiz)
-- [ ] **Fase 4** — agente Corretor + loop fechado (patch → PR → quality gate)
-- [ ] **Fase 5** — webhook de PR (GitHub)
+- [x] Um agente de seguranca com tool calling funcionando ponta a ponta
+- [x] Os tres reviewers rodando em paralelo + o agente de veredito
+- [x] Aprovacao humana antes de qualquer escrita e log de auditoria
+- [ ] Fluxo de incidente (logs, metricas, mudancas recentes, causa raiz)
+- [ ] Um agente que corrige incidentes simples e abre um PR (que volta pro quality gate)
+- [ ] Webhook pra rodar no PR de verdade no GitHub
 
 ## Stack
 
-- Java 21+ · Spring Boot 3.5 · Spring AI (integração OpenAI)
-- OpenAI (`gpt-4o` por padrão nesta fase)
+Java, Spring Boot e Spring AI, usando a OpenAI (gpt-4o por enquanto). Da pra trocar
+de provedor so mexendo numa dependencia e nas configuracoes, sem encostar no codigo
+dos agentes. Maven pelo wrapper, entao nem precisa ter o Maven instalado.
 
-> O Spring AI abstrai o provedor: trocar OpenAI por outro (Anthropic, etc.) é só
-> trocar o _starter_ no `pom.xml` e as propriedades — o código dos agentes não muda.
+## Rodando
 
-## Como rodar
+Primeiro a chave da OpenAI numa variavel de ambiente (tem que ser a chave de API do
+platform.openai.com, nao a assinatura do ChatGPT):
 
-### 1. Definir a chave da API
-
-A chave vem da variável de ambiente `OPENAI_API_KEY` (nunca fica no código).
-Use uma chave da API gerada em platform.openai.com — não a assinatura do ChatGPT.
-
-**PowerShell (sessão atual):**
 ```powershell
 $env:OPENAI_API_KEY = "sk-..."
 ```
 
-**Permanente (usuário):**
-```powershell
-setx OPENAI_API_KEY "sk-..."
-# feche e reabra o terminal depois do setx
-```
-
-### 2. Rodar
+Depois:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-O agente vai listar os arquivos de `samples/`, lê-los via tool-calling e imprimir
-o relatório de segurança no console. O arquivo `samples/VulnerableService.java` tem
-falhas plantadas de propósito (SQL injection, segredo hardcoded, senha em texto plano).
+Ele revisa os arquivos de exemplo em samples/ e imprime o veredito. Deixei la um
+arquivo com uns problemas de proposito (SQL injection, senha em texto plano, uma
+chave hardcoded) pros agentes acharem.
+
+Num PR que passou, o merge fica esperando aprovacao. Pra simular essa aprovacao sem
+um terminal interativo:
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dcodeguardian.human.auto-approve=true"
+```
