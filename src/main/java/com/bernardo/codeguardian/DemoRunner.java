@@ -20,7 +20,7 @@ public class DemoRunner implements CommandLineRunner {
 
     public DemoRunner(PullRequestPipeline prPipeline,
                       IncidentResponsePipeline incidentPipeline,
-                      @Value("${codeguardian.demo:pr}") String demo) {
+                      @Value("${codeguardian.demo:none}") String demo) {
         this.prPipeline = prPipeline;
         this.incidentPipeline = incidentPipeline;
         this.demo = demo;
@@ -30,9 +30,10 @@ public class DemoRunner implements CommandLineRunner {
     public void run(String... args) {
         if ("incident".equalsIgnoreCase(demo)) {
             runIncident();
-        } else {
+        } else if ("pr".equalsIgnoreCase(demo)) {
             runPullRequest();
         }
+        // "none": nao roda demo, so deixa o servidor no ar esperando o webhook.
     }
 
     private void runPullRequest() {

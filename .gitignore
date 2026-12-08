@@ -30,5 +30,8 @@ audit/
 ### Correcoes propostas pelo agente corretor (geradas em runtime) ###
 proposed-fix/
 
+### Arquivos de PR baixados do GitHub para revisao (runtime) ###
+.pr-workspace/
+
 ### Notas locais de ferramenta ###
 CLAUDE.md

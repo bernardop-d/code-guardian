@@ -31,7 +31,7 @@ public class CodeReadTools {
         if (!Files.isDirectory(dir)) {
             return "A pasta de revisao (" + dir + ") nao existe.";
         }
-        try (Stream<Path> stream = Files.list(dir)) {
+        try (Stream<Path> stream = Files.walk(dir)) {
             var files = stream.filter(Files::isRegularFile)
                     .map(p -> workspace.projectRoot().relativize(p).toString().replace('\\', '/'))
                     .sorted()

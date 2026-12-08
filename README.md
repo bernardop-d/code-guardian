@@ -49,7 +49,7 @@ nao faz sentido gastar um modelo so pra decidir isso.
 - [x] Aprovacao humana antes de qualquer escrita e log de auditoria
 - [x] Fluxo de incidente (logs, metricas, mudancas recentes, causa raiz)
 - [x] Um agente que corrige incidentes simples e abre um PR (que volta pro quality gate)
-- [ ] Webhook pra rodar no PR de verdade no GitHub
+- [x] Webhook: recebe eventos de PR do GitHub, revisa e comenta o veredito
 
 ## Stack
 
@@ -66,25 +66,36 @@ platform.openai.com, nao a assinatura do ChatGPT):
 $env:OPENAI_API_KEY = "sk-..."
 ```
 
-Depois:
+Com a chave setada, sobe como servidor:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Ele revisa os arquivos de exemplo em samples/ e imprime o veredito. Deixei la um
-arquivo com uns problemas de proposito (SQL injection, senha em texto plano, uma
-chave hardcoded) pros agentes acharem.
-
-Num PR que passou, o merge fica esperando aprovacao. Pra simular essa aprovacao sem
-um terminal interativo:
+Isso levanta um servidor na porta 8080 com o endpoint `POST /webhook/github`, pronto
+pra receber eventos de Pull Request do GitHub. Pra ele revisar de verdade e comentar
+no PR, configure tambem:
 
 ```powershell
-.\mvnw.cmd spring-boot:run "-Dcodeguardian.human.auto-approve=true"
+$env:GITHUB_TOKEN = "..."           # token com acesso ao repositorio
+$env:GITHUB_WEBHOOK_SECRET = "..."  # mesmo segredo do webhook no GitHub (opcional, recomendado)
 ```
 
-Pra rodar a investigacao de incidente no lugar do PR (os agentes em cadeia lendo os
-dados de exemplo em samples-incident/):
+Sem o GITHUB_TOKEN ele ainda recebe o evento e registra na auditoria, mas nao busca os
+arquivos nem comenta. Pra testar localmente da pra expor a porta com o ngrok e apontar
+o webhook do repositorio pra URL /webhook/github.
+
+### Demos locais (sem GitHub)
+
+Quality gate sobre os arquivos de exemplo em samples/ (tem um la com problemas de
+proposito: SQL injection, senha em texto plano, chave hardcoded):
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--codeguardian.demo=pr"
+```
+
+Pra rodar a investigacao de incidente (os agentes em cadeia lendo os dados de exemplo
+em samples-incident/):
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--codeguardian.demo=incident"
