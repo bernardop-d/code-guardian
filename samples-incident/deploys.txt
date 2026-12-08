@@ -1,0 +1,5 @@
+# Deploys e mudancas recentes (mais recente primeiro)
+2026-12-07 03:09  v2.4.0  servico-de-pedidos   nova regra de cupom de desconto
+2026-12-06 22:15  v2.3.9  servico-de-pagamento ajuste de timeout do gateway
+2026-12-05 14:02  v2.3.8  servico-de-pedidos   atualizacao de dependencias
+2026-12-04 10:40  v2.3.7  catalogo             correcao de paginacao

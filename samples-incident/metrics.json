@@ -1,0 +1,9 @@
+{
+  "janela": "2026-12-07T03:00:00Z a 2026-12-07T03:30:00Z",
+  "http_5xx_rate": { "antes_das_0310": "0.1%", "depois_das_0310": "7.4%" },
+  "p95_latency_ms": { "antes_das_0310": 185, "depois_das_0310": 910 },
+  "throughput_req_s": { "antes_das_0310": 340, "depois_das_0310": 350 },
+  "cpu_percent": "normal (entre 35% e 45% o tempo todo)",
+  "memoria": "normal",
+  "inicio_do_pico_de_erro": "2026-12-07T03:10:30Z"
+}

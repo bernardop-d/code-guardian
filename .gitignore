@@ -19,6 +19,8 @@ Thumbs.db
 
 ### Logs / local ###
 *.log
+# excecao: o log de exemplo do incidente faz parte do projeto
+!samples-incident/*.log
 application-local.properties
 .env
 

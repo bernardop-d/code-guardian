@@ -41,7 +41,7 @@ nao faz sentido gastar um modelo so pra decidir isso.
 - [x] Um agente de seguranca com tool calling funcionando ponta a ponta
 - [x] Os tres reviewers rodando em paralelo + o agente de veredito
 - [x] Aprovacao humana antes de qualquer escrita e log de auditoria
-- [ ] Fluxo de incidente (logs, metricas, mudancas recentes, causa raiz)
+- [x] Fluxo de incidente (logs, metricas, mudancas recentes, causa raiz)
 - [ ] Um agente que corrige incidentes simples e abre um PR (que volta pro quality gate)
 - [ ] Webhook pra rodar no PR de verdade no GitHub
 
@@ -76,3 +76,13 @@ um terminal interativo:
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dcodeguardian.human.auto-approve=true"
 ```
+
+Pra rodar a investigacao de incidente no lugar do PR (os agentes em cadeia lendo os
+dados de exemplo em samples-incident/):
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--codeguardian.demo=incident"
+```
+
+Aqui os agentes rodam em sequencia, nao em paralelo: cada um depende do que o anterior
+achou (o de metricas usa o que o log mostrou, e assim por diante).

@@ -1,0 +1,19 @@
+2026-12-07 03:09:58 INFO  OrderService - processing order 88211
+2026-12-07 03:10:12 INFO  OrderService - processing order 88212
+2026-12-07 03:10:31 INFO  OrderService - processing order 88213
+2026-12-07 03:10:31 ERROR OrderController - Unhandled exception while creating order 88213
+java.lang.NullPointerException: Cannot invoke "com.example.Coupon.getDiscount()" because "coupon" is null
+	at com.example.OrderService.applyCoupon(OrderService.java:142)
+	at com.example.OrderService.checkout(OrderService.java:98)
+	at com.example.OrderController.create(OrderController.java:54)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+2026-12-07 03:10:33 ERROR OrderController - Unhandled exception while creating order 88214
+java.lang.NullPointerException: Cannot invoke "com.example.Coupon.getDiscount()" because "coupon" is null
+	at com.example.OrderService.applyCoupon(OrderService.java:142)
+	at com.example.OrderService.checkout(OrderService.java:98)
+	at com.example.OrderController.create(OrderController.java:54)
+2026-12-07 03:10:35 ERROR OrderController - Unhandled exception while creating order 88215
+java.lang.NullPointerException: Cannot invoke "com.example.Coupon.getDiscount()" because "coupon" is null
+	at com.example.OrderService.applyCoupon(OrderService.java:142)
+	at com.example.OrderService.checkout(OrderService.java:98)
+2026-12-07 03:11:02 WARN  OrderController - 142 pedidos falharam nos ultimos 30s
