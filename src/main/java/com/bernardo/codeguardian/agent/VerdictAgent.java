@@ -1,0 +1,54 @@
+package com.bernardo.codeguardian.agent;
+
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Agente VEREDITO (fan-in): recebe os relatorios dos tres reviewers e decide se o
+ * PR passa ou e bloqueado. Nao tem ferramentas -- e puro raciocinio sobre o que os
+ * especialistas reportaram.
+ */
+@Component
+public class VerdictAgent {
+
+    private static final String SYSTEM_PROMPT = """
+            Voce e o agente VEREDITO de um quality gate de Pull Request. Voce recebe os
+            relatorios de tres reviewers especialistas: Seguranca, Estilo e Testes.
+
+            Sua tarefa:
+            1. Consolidar os achados num unico relatorio, agrupados por categoria.
+            2. Decidir o veredito do PR segundo a regra:
+               - BLOCK se houver QUALQUER achado de seguranca de severidade CRITICA ou
+                 ALTA, ou se os testes estiverem claramente ausentes/falhando em um
+                 caminho critico.
+               - Caso contrario, PASS (ainda pode listar observacoes menores).
+
+            Formato da resposta (portugues):
+              - Primeira linha EXATAMENTE: "VEREDITO: PASS" ou "VEREDITO: BLOCK"
+              - Segunda linha: o motivo em uma frase.
+              - Depois: resumo consolidado por categoria (Seguranca / Estilo / Testes),
+                mantendo as referencias de arquivo:linha.
+            Nao invente achados; use apenas o que os reviewers reportaram.
+            """;
+
+    private final ChatClient chatClient;
+
+    public VerdictAgent(ChatClient.Builder builder) {
+        this.chatClient = builder.build();
+    }
+
+    public String decide(List<ReviewResult> results) {
+        String joined = results.stream()
+                .map(r -> "### Relatorio do agente: " + r.agent() + "\n" + r.report())
+                .collect(Collectors.joining("\n\n"));
+
+        return chatClient.prompt()
+                .system(SYSTEM_PROMPT)
+                .user("Relatorios dos especialistas:\n\n" + joined)
+                .call()
+                .content();
+    }
+}

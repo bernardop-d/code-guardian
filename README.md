@@ -38,16 +38,19 @@ Gatilho (PR / Incidente)
 O **Corretor** é o único agente que escreve código; por isso ele nunca aplica nada
 direto — abre um PR que passa pelo próprio Quality Gate e espera aprovação humana.
 
-## Status: Fase 0 ✅
+## Status: Fase 1 ✅
 
-Prova de conceito de **um** agente (Segurança) fazendo **tool-calling real** contra
-o Claude. O agente não recebe o código no prompt: ele usa as ferramentas
-`listChangedFiles` e `readFile` para buscar o que precisa, analisa a pasta
-`samples/` e devolve um relatório de vulnerabilidades.
+Quality Gate de PR completo: **três reviewers especialistas** (Segurança, Estilo,
+Testes) rodam **em paralelo** (fan-out, via virtual threads), e o agente **Veredito**
+consolida os relatórios e decide `PASS`/`BLOCK` (fan-in). O orquestrador é código
+determinístico — o gatilho já diz qual fluxo é, então não se gasta um LLM só para rotear.
+
+Cada agente tem identidade enxuta e usa as ferramentas `listChangedFiles` e `readFile`
+(tool-calling) para buscar o código — nenhum recebe o código no prompt.
 
 ### Roadmap
 - [x] **Fase 0** — 1 agente (Segurança) + tool-calling ponta a ponta
-- [ ] **Fase 1** — 3 reviewers (Segurança, Estilo, Testes) em paralelo + agente Veredito
+- [x] **Fase 1** — 3 reviewers (Segurança, Estilo, Testes) em paralelo + agente Veredito
 - [ ] **Fase 2** — gate human-in-the-loop + trilha de auditoria
 - [ ] **Fase 3** — fluxo de incidente (até causa-raiz)
 - [ ] **Fase 4** — agente Corretor + loop fechado (patch → PR → quality gate)

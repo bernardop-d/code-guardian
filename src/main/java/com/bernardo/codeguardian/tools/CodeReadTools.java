@@ -8,15 +8,15 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 
 /**
- * Ferramentas (acoes) que o Agente de Seguranca pode PEDIR para executar.
+ * Ferramentas de leitura de codigo, COMPARTILHADAS por todos os agentes reviewers.
  *
- * Lembre da mecanica do tool-calling: o Claude NAO executa nada. Ele devolve um
- * pedido de tool call; o Spring AI chama estes metodos aqui (o "seu codigo"), e
- * o retorno volta para o modelo continuar o raciocinio. Cada metodo anotado com
- * {@link Tool} vira uma ferramenta disponivel para o agente.
+ * Lembre da mecanica do tool-calling: o modelo NAO executa nada. Ele devolve um
+ * pedido de tool call; o Spring AI chama estes metodos (o "seu codigo") e o retorno
+ * volta para o modelo. O bean e stateless e thread-safe, entao os tres reviewers
+ * podem usa-lo em paralelo sem problema.
  */
 @Component
-public class SecurityReviewTools {
+public class CodeReadTools {
 
     /** Raiz do projeto: tudo e lido relativo a este diretorio. */
     private final Path projectRoot = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
@@ -41,7 +41,7 @@ public class SecurityReviewTools {
 
     @Tool(description = "Le e retorna o conteudo de um arquivo do projeto, dado o caminho relativo "
             + "(ex: 'samples/VulnerableService.java'). O conteudo vem com numeros de linha para "
-            + "voce poder citar a linha exata de cada problema.")
+            + "voce poder citar a linha exata de cada ponto.")
     public String readFile(String relativePath) {
         try {
             Path target = projectRoot.resolve(relativePath).normalize();
