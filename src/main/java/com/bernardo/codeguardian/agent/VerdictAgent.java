@@ -1,6 +1,9 @@
 package com.bernardo.codeguardian.agent;
 
+import com.bernardo.codeguardian.llm.ModelPolicy;
+import com.bernardo.codeguardian.llm.ModelTier;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -35,9 +38,11 @@ public class VerdictAgent {
             """;
 
     private final ChatClient chatClient;
+    private final String model;
 
-    public VerdictAgent(ChatClient.Builder builder) {
+    public VerdictAgent(ChatClient.Builder builder, ModelPolicy modelPolicy) {
         this.chatClient = builder.build();
+        this.model = modelPolicy.modelFor(ModelTier.WEAK);
     }
 
     public String decide(List<ReviewResult> results) {
@@ -48,6 +53,7 @@ public class VerdictAgent {
         return chatClient.prompt()
                 .system(SYSTEM_PROMPT)
                 .user("Relatorios dos especialistas:\n\n" + joined)
+                .options(ChatOptions.builder().model(model).build())
                 .call()
                 .content();
     }

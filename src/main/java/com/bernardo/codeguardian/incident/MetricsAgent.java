@@ -1,5 +1,7 @@
 package com.bernardo.codeguardian.incident;
 
+import com.bernardo.codeguardian.llm.ModelPolicy;
+import com.bernardo.codeguardian.llm.ModelTier;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Component;
 
@@ -7,8 +9,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class MetricsAgent extends AbstractIncidentAgent {
 
-    public MetricsAgent(ChatClient.Builder builder, IncidentTools tools) {
-        super(builder, tools);
+    public MetricsAgent(ChatClient.Builder builder, ModelPolicy modelPolicy, IncidentTools tools) {
+        super(builder, modelPolicy, tools);
+    }
+
+    @Override
+    protected ModelTier tier() {
+        return ModelTier.WEAK;
     }
 
     @Override
