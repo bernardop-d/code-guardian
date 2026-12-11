@@ -1,6 +1,9 @@
 package com.bernardo.codeguardian.correction;
 
+import com.bernardo.codeguardian.llm.ModelPolicy;
+import com.bernardo.codeguardian.llm.ModelTier;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.stereotype.Component;
 
 /**
@@ -28,10 +31,12 @@ public class CorrectorAgent {
 
     private final ChatClient chatClient;
     private final CorrectorTools tools;
+    private final String model;
 
-    public CorrectorAgent(ChatClient.Builder builder, CorrectorTools tools) {
+    public CorrectorAgent(ChatClient.Builder builder, CorrectorTools tools, ModelPolicy modelPolicy) {
         this.chatClient = builder.build();
         this.tools = tools;
+        this.model = modelPolicy.modelFor(ModelTier.STRONG);
     }
 
     public String propose(String context) {
@@ -39,6 +44,7 @@ public class CorrectorAgent {
                 .system(SYSTEM_PROMPT)
                 .user(context)
                 .tools(tools)
+                .options(ToolCallingChatOptions.builder().model(model).build())
                 .call()
                 .content();
     }

@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.bernardo</groupId>
-    <artifactId>code-guardian</artifactId>
+    <artifactId>sentinela</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>code-guardian</name>
-    <description>Orquestrador de agentes de engenharia - Fase 0 (agente de seguranca com tool-calling)</description>
+    <name>sentinela</name>
+    <description>Sistema de agentes que revisa Pull Requests e investiga incidentes</description>
 
     <properties>
         <java.version>21</java.version>
@@ -27,9 +27,19 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- Provedores de LLM trocaveis: o ativo e escolhido por spring.ai.model.chat.
+             O codigo dos agentes e agnostico (usa a abstracao ChatClient do Spring AI). -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-anthropic</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-vertex-ai-gemini</artifactId>
         </dependency>
 
         <dependency>
@@ -56,6 +66,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Forca a saida do app em UTF-8 pra os acentos nao virarem "?" ou mojibake
+                         (c├│digo). Precisa que o console tambem esteja em UTF-8: terminal com
+                         chcp 65001, ou o encoding do console da IDE em UTF-8. -->
+                    <jvmArguments>-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dfile.encoding=UTF-8</jvmArguments>
+                </configuration>
             </plugin>
         </plugins>
     </build>

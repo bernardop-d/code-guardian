@@ -38,7 +38,7 @@ public class DemoRunner implements CommandLineRunner {
 
     private void runPullRequest() {
         System.out.println();
-        System.out.println("============ CODE GUARDIAN - Quality Gate de PR ============");
+        System.out.println("============ SENTINELA - Quality Gate de PR ============");
         System.out.println("Revisores especialistas rodando em paralelo sobre samples/ ...");
         System.out.println();
         System.out.println(prPipeline.run(
@@ -50,7 +50,7 @@ public class DemoRunner implements CommandLineRunner {
 
     private void runIncident() {
         System.out.println();
-        System.out.println("============ CODE GUARDIAN - Resposta a Incidente ============");
+        System.out.println("============ SENTINELA - Resposta a Incidente ============");
         System.out.println("Investiga (logs -> metricas -> mudancas -> causa raiz), e se for");
         System.out.println("leve/mediano o corretor propoe o fix, que volta pro quality gate.");
         System.out.println();

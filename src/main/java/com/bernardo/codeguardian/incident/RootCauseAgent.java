@@ -1,5 +1,7 @@
 package com.bernardo.codeguardian.incident;
 
+import com.bernardo.codeguardian.llm.ModelPolicy;
+import com.bernardo.codeguardian.llm.ModelTier;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Component;
 
@@ -10,8 +12,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class RootCauseAgent extends AbstractIncidentAgent {
 
-    public RootCauseAgent(ChatClient.Builder builder) {
-        super(builder); // sem ferramentas
+    public RootCauseAgent(ChatClient.Builder builder, ModelPolicy modelPolicy) {
+        super(builder, modelPolicy); // sem ferramentas
+    }
+
+    @Override
+    protected ModelTier tier() {
+        return ModelTier.STRONG;
     }
 
     @Override
