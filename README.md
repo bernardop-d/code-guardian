@@ -19,7 +19,7 @@ ferramenta (listar arquivos, ler um arquivo), o meu codigo executa, devolve o
 resultado, e ele continua ate terminar. Quem executa as acoes e o codigo, nao o
 modelo. O modelo so pede.
 
-## Como ta montado
+## Como foi montado
 
 ```
 Fluxo de PR (reviewers em paralelo):
@@ -124,6 +124,45 @@ simular a aprovacao e ver a correcao sendo "aplicada":
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--codeguardian.demo=incident" "-Dspring-boot.run.jvmArguments=-Dcodeguardian.human.auto-approve=true"
 ```
+
+## Como usar no seu repo
+
+A Sentinela tambem e uma GitHub Action, entao da pra ela revisar os PRs de outro
+repositorio sem precisar rodar nada na sua maquina. Crie um arquivo em
+`.github/workflows/sentinela.yml` no repo que voce quer proteger:
+
+```yaml
+name: Sentinela
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: bernardop-d/sentinela@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+```
+
+Depois adicione a chave em Settings, Secrets and variables, Actions, com o nome
+`OPENAI_API_KEY`. O token que comenta no PR ja vem do proprio GitHub (o
+`github.token`), por isso o bloco `permissions` precisa de `pull-requests: write`.
+A cada PR a action compila a Sentinela, roda os tres reviewers mais o veredito e
+comenta o resultado; se achar algo critico de seguranca, ela sai com erro e o
+status check fica vermelho.
+
+Pra usar outro provedor em vez da OpenAI, passe `llm-provider: anthropic` e
+`anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}`.
+
+Vale lembrar o custo: cada PR dispara algumas chamadas ao modelo (uma por reviewer
+mais o veredito), entao da um gasto real que cresce com o tamanho do diff. E o
+conteudo dos arquivos alterados vai pro provedor de LLM, coisa pra pensar se o
+codigo for sensivel.
 
 ## Licenca
 
