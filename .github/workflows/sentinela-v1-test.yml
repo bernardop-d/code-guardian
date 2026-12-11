@@ -1,0 +1,21 @@
+name: Sentinela (teste v1)
+
+# Workflow temporario: valida a action publicada em @v1 pelo caminho real do
+# consumidor (baixando o jar da Release, nao compilando). Remover depois do teste.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  quality-gate-v1:
+    name: Quality gate via @v1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: bernardop-d/sentinela@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
