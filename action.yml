@@ -1,5 +1,5 @@
 name: 'Sentinela'
-description: 'Revisa o Pull Request com agentes especialistas (seguranca, estilo, testes), comenta o veredito e bloqueia o merge se houver achado critico.'
+description: 'Revisa o Pull Request com agentes especialistas (seguranca, estilo, testes), comenta o veredito e deixa o status check vermelho se houver achado critico.'
 author: 'bernardop-d'
 
 branding:
@@ -16,7 +16,7 @@ inputs:
     required: false
     default: ''
   llm-provider:
-    description: 'Provedor de LLM: openai, anthropic ou vertexai.'
+    description: 'Provedor de LLM: openai ou anthropic.'
     required: false
     default: 'openai'
   github-token:
