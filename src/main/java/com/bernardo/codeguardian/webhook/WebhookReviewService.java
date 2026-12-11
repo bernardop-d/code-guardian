@@ -96,6 +96,9 @@ public class WebhookReviewService {
         String header = outcome.passed()
                 ? "**Sentinela**: o quality gate PASSOU neste PR."
                 : "**Sentinela**: o quality gate BLOQUEOU este PR.";
-        return header + "\n\n" + outcome.verdictReport();
+        // Os reviewers leem os arquivos de uma pasta temporaria (.pr-workspace/<repo>-<n>/);
+        // tira esse prefixo pro comentario citar o caminho real do arquivo no PR.
+        String corpo = outcome.verdictReport().replaceAll("\\.pr-workspace/[^/\\s]+/", "");
+        return header + "\n\n" + corpo;
     }
 }
