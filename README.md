@@ -75,6 +75,11 @@ dos agentes. Maven pelo wrapper, entao nem precisa ter o Maven instalado.
 
 ## Rodando
 
+Tem tres jeitos de rodar: como GitHub Action nos PRs de um repositorio (o mais
+facil, nao instala nada na sua maquina; veja "Como usar no seu repo" mais abaixo),
+como servidor local esperando o webhook do GitHub, ou as demos locais sobre os
+arquivos de exemplo. Esta secao cobre os dois ultimos.
+
 Primeiro a chave da OpenAI numa variavel de ambiente (tem que ser a chave de API do
 platform.openai.com, nao a assinatura do ChatGPT):
 
