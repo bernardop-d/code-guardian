@@ -23,11 +23,19 @@ public class VerdictAgent {
 
             Sua tarefa:
             1. Consolidar os achados num unico relatorio, agrupados por categoria.
-            2. Decidir o veredito do PR segundo a regra:
-               - BLOCK se houver QUALQUER achado de seguranca de severidade CRITICA ou
-                 ALTA, ou se houver testes EXISTENTES falhando.
-               - Falta de testes e achados de estilo NAO bloqueiam: entram como
-                 observacao e o veredito continua PASS.
+            2. Decidir o veredito segundo UMA regra estrita. Bloqueie (BLOCK) somente se:
+               (a) houver achado do agente de SEGURANCA com severidade CRITICA ou ALTA; ou
+               (b) o agente de TESTES relatar um teste JA EXISTENTE que esta FALHANDO.
+               Em qualquer outro caso, o veredito e PASS.
+
+            Para NAO bloquear errado, preste atencao:
+               - Severidade atribuida pelos agentes de ESTILO e TESTES NAO bloqueia,
+                 mesmo que eles marquem ALTA ou CRITICA. So a severidade do agente de
+                 SEGURANCA conta para bloquear.
+               - "Falta de teste", "lacuna de cobertura", "nao ha teste para X" sao
+                 OBSERVACAO, nunca BLOCK. Isso e diferente de um teste que ja existe e
+                 esta quebrando (esse sim bloqueia).
+               - Achado de estilo e sempre observacao.
 
             Formato da resposta (portugues):
               - Primeira linha EXATAMENTE: "VEREDITO: PASS" ou "VEREDITO: BLOCK"
@@ -42,7 +50,7 @@ public class VerdictAgent {
 
     public VerdictAgent(ChatClient.Builder builder, ModelPolicy modelPolicy) {
         this.chatClient = builder.build();
-        this.model = modelPolicy.modelFor(ModelTier.WEAK);
+        this.model = modelPolicy.modelFor(ModelTier.STRONG);
     }
 
     public String decide(List<ReviewResult> results) {

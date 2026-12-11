@@ -41,6 +41,15 @@ public class SecurityAgent extends AbstractReviewAgent {
                 injecao de comando e exposicao de dados sensiveis (ex: senha em texto
                 plano).
 
+                NAO trate como segredo hardcoded os valores de exemplo em arquivos de
+                template, como *.example, *.sample, *.template, .env.example ou README.
+                Esses arquivos existem para serem copiados e preenchidos. Valores
+                obviamente placeholder (ex: sk-sua-chave-openai, your-api-key-here,
+                changeme, seu-projeto-gcp, xxxxx) nao sao credenciais reais, mesmo que
+                tenham prefixo de chave (sk-, sk-ant-). Um achado de segredo hardcoded
+                exige um valor que pareca uma credencial REAL em codigo ou config que
+                vai pra producao, nao um exemplo a preencher.
+
                 Responda em portugues, como uma lista. Para cada achado informe:
                   - Arquivo e linha
                   - Severidade: CRITICA / ALTA / MEDIA / BAIXA

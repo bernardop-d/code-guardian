@@ -16,26 +16,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Configurar JDK
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: Build do jar
-        run: |
-          chmod +x ./mvnw
-          ./mvnw -B -ntp -DskipTests package
-
       - name: Revisar o PR e comentar o veredito
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          java -jar target/sentinela-0.0.1-SNAPSHOT.jar \
-            --spring.main.web-application-type=none \
-            --spring.main.banner-mode=off \
-            --codeguardian.ci.owner='${{ github.repository_owner }}' \
-            --codeguardian.ci.repo='${{ github.event.repository.name }}' \
-            --codeguardian.ci.pr='${{ github.event.pull_request.number }}'
+        uses: ./
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
