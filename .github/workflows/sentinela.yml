@@ -1,4 +1,4 @@
-name: Code Guardian
+name: Sentinela
 
 on:
   pull_request:
@@ -33,7 +33,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          java -jar target/code-guardian-0.0.1-SNAPSHOT.jar \
+          java -jar target/sentinela-0.0.1-SNAPSHOT.jar \
             --spring.main.web-application-type=none \
             --spring.main.banner-mode=off \
             --codeguardian.ci.owner='${{ github.repository_owner }}' \

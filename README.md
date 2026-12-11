@@ -1,4 +1,4 @@
-# Code Guardian
+# Sentinela
 
 Um sistema de agentes que revisa Pull Requests e investiga incidentes. A ideia
 central e ter varios agentes especializados trabalhando juntos, em vez de um unico

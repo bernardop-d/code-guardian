@@ -31,7 +31,7 @@ class WebhookControllerTest {
     @Test
     void aceitaPullRequestEResponde202() throws Exception {
         String payload = "{\"action\":\"opened\",\"number\":42,"
-                + "\"repository\":{\"full_name\":\"bernardo/code-guardian\"}}";
+                + "\"repository\":{\"full_name\":\"bernardo/sentinela\"}}";
 
         mvc.perform(post("/webhook/github")
                         .header("X-GitHub-Event", "pull_request")
@@ -41,7 +41,7 @@ class WebhookControllerTest {
                 .andExpect(content().string(containsString("PR #42")));
 
         Mockito.verify(reviewService, Mockito.timeout(2000))
-                .reviewPullRequest("bernardo", "code-guardian", 42);
+                .reviewPullRequest("bernardo", "sentinela", 42);
     }
 
     @Test

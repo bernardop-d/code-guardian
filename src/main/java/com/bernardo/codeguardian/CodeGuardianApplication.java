@@ -4,11 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Ponto de entrada do Code Guardian.
- *
- * Fase 0: prova de conceito de UM agente (Seguranca) fazendo tool-calling real
- * contra o Claude. As fases seguintes adicionam os outros reviewers, o
- * paralelismo, o human-in-the-loop e o fluxo de incidente.
+ * Ponto de entrada do Sentinela: sobe a aplicacao Spring Boot que orquestra os
+ * agentes de revisao de PR e de resposta a incidente.
  */
 @SpringBootApplication
 public class CodeGuardianApplication {

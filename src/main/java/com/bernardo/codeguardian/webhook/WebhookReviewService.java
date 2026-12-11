@@ -94,8 +94,8 @@ public class WebhookReviewService {
 
     private String formatComment(ReviewOutcome outcome) {
         String header = outcome.passed()
-                ? "**Code Guardian**: o quality gate PASSOU neste PR."
-                : "**Code Guardian**: o quality gate BLOQUEOU este PR.";
+                ? "**Sentinela**: o quality gate PASSOU neste PR."
+                : "**Sentinela**: o quality gate BLOQUEOU este PR.";
         return header + "\n\n" + outcome.verdictReport();
     }
 }

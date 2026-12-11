@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.bernardo</groupId>
-    <artifactId>code-guardian</artifactId>
+    <artifactId>sentinela</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>code-guardian</name>
-    <description>Orquestrador de agentes de engenharia - Fase 0 (agente de seguranca com tool-calling)</description>
+    <name>sentinela</name>
+    <description>Sistema de agentes que revisa Pull Requests e investiga incidentes</description>
 
     <properties>
         <java.version>21</java.version>
