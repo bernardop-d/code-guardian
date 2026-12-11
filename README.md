@@ -65,6 +65,7 @@ nao faz sentido gastar um modelo so pra decidir isso.
 - [x] Fluxo de incidente (logs, metricas, mudancas recentes, causa raiz)
 - [x] Um agente que corrige incidentes simples e abre um PR (que volta pro quality gate)
 - [x] Webhook: recebe eventos de PR do GitHub, revisa e comenta o veredito
+- [x] GitHub Action reutilizavel: outro repo usa com uma linha, vira status check no PR
 
 ## Stack
 
