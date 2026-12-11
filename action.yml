@@ -33,11 +33,24 @@ runs:
         distribution: temurin
         java-version: '21'
 
-    - name: Build da Sentinela
+    - name: Obter a Sentinela
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        ACTION_REF: ${{ github.action_ref }}
       run: |
-        chmod +x "${{ github.action_path }}/mvnw"
-        "${{ github.action_path }}/mvnw" -q -B -ntp -DskipTests -f "${{ github.action_path }}/pom.xml" package
+        set -euo pipefail
+        jar="$RUNNER_TEMP/sentinela.jar"
+        url="https://github.com/bernardop-d/sentinela/releases/download/${ACTION_REF:-}/sentinela.jar"
+        if [ -n "${ACTION_REF:-}" ] && curl -fsSL -o "$jar" "$url"; then
+          echo "Usando o jar ja compilado da Release ${ACTION_REF}."
+        else
+          echo "Sem jar na Release (ref='${ACTION_REF:-}'); compilando do codigo."
+          chmod +x "$ACTION_PATH/mvnw"
+          "$ACTION_PATH/mvnw" -q -B -ntp -DskipTests -f "$ACTION_PATH/pom.xml" package
+          jar="$(ls "$ACTION_PATH"/target/sentinela-*.jar | head -1)"
+        fi
+        echo "SENTINELA_JAR=$jar" >> "$GITHUB_ENV"
 
     - name: Revisar o PR e comentar o veredito
       shell: bash
@@ -47,8 +60,7 @@ runs:
         LLM_PROVIDER: ${{ inputs.llm-provider }}
         GITHUB_TOKEN: ${{ inputs.github-token || github.token }}
       run: |
-        jar="$(ls "${{ github.action_path }}"/target/sentinela-*.jar | head -1)"
-        java -jar "$jar" \
+        java -jar "$SENTINELA_JAR" \
           --spring.main.web-application-type=none \
           --spring.main.banner-mode=off \
           --codeguardian.ci.owner="${{ github.repository_owner }}" \

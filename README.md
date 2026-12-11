@@ -143,18 +143,19 @@ jobs:
   quality-gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
       - uses: bernardop-d/sentinela@v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-Depois adicione a chave em Settings, Secrets and variables, Actions, com o nome
-`OPENAI_API_KEY`. O token que comenta no PR ja vem do proprio GitHub (o
-`github.token`), por isso o bloco `permissions` precisa de `pull-requests: write`.
-A cada PR a action compila a Sentinela, roda os tres reviewers mais o veredito e
-comenta o resultado; se achar algo critico de seguranca, ela sai com erro e o
-status check fica vermelho.
+Nao precisa de `actions/checkout`: a Sentinela le os arquivos do PR pela API do
+GitHub, nao do disco. Depois adicione a chave em Settings, Secrets and variables,
+Actions, com o nome `OPENAI_API_KEY`. O token que comenta no PR ja vem do proprio
+GitHub (o `github.token`), por isso o bloco `permissions` precisa de
+`pull-requests: write`. A cada PR a action baixa a Sentinela ja compilada da
+Release da versao (e, se nao achar, compila na hora), roda os tres reviewers mais
+o veredito e comenta o resultado; se achar algo critico de seguranca, ela sai com
+erro e o status check fica vermelho.
 
 Pra usar outro provedor em vez da OpenAI, passe `llm-provider: anthropic` e
 `anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}`.
