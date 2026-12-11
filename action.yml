@@ -1,0 +1,56 @@
+name: 'Sentinela'
+description: 'Revisa o Pull Request com agentes especialistas (seguranca, estilo, testes), comenta o veredito e bloqueia o merge se houver achado critico.'
+author: 'bernardop-d'
+
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  openai-api-key:
+    description: 'Chave da API da OpenAI (platform.openai.com). Obrigatoria quando llm-provider=openai.'
+    required: false
+    default: ''
+  anthropic-api-key:
+    description: 'Chave da API da Anthropic. Obrigatoria quando llm-provider=anthropic.'
+    required: false
+    default: ''
+  llm-provider:
+    description: 'Provedor de LLM: openai, anthropic ou vertexai.'
+    required: false
+    default: 'openai'
+  github-token:
+    description: 'Token para ler os arquivos do PR e comentar o veredito. Normalmente ${{ github.token }}.'
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Configurar JDK
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    - name: Build da Sentinela
+      shell: bash
+      run: |
+        chmod +x "${{ github.action_path }}/mvnw"
+        "${{ github.action_path }}/mvnw" -q -B -ntp -DskipTests -f "${{ github.action_path }}/pom.xml" package
+
+    - name: Revisar o PR e comentar o veredito
+      shell: bash
+      env:
+        OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        LLM_PROVIDER: ${{ inputs.llm-provider }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        jar="$(ls "${{ github.action_path }}"/target/sentinela-*.jar | head -1)"
+        java -jar "$jar" \
+          --spring.main.web-application-type=none \
+          --spring.main.banner-mode=off \
+          --codeguardian.ci.owner="${{ github.repository_owner }}" \
+          --codeguardian.ci.repo="${{ github.event.repository.name }}" \
+          --codeguardian.ci.pr="${{ github.event.pull_request.number }}"
