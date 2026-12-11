@@ -77,6 +77,9 @@ Java, Spring Boot e Spring AI, usando a OpenAI (gpt-4o por enquanto). Da pra tro
 de provedor so mexendo numa dependencia e nas configuracoes, sem encostar no codigo
 dos agentes. Maven pelo wrapper, entao nem precisa ter o Maven instalado.
 
+Pra rodar nos PRs, empacotei como uma GitHub Action (composite action) que baixa o
+jar publicado como Release, entao o CI nem recompila a Sentinela a cada PR.
+
 ## Rodando
 
 Tem tres jeitos de rodar: como GitHub Action nos PRs de um repositorio (o mais
