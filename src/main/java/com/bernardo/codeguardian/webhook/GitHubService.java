@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -82,7 +83,7 @@ public class GitHubService {
         String url = apiBase + "/repos/" + owner + "/" + repo + "/issues/" + number + "/comments";
         try {
             String payload = mapper.writeValueAsString(Map.of("body", body));
-            http.post().uri(url)
+            http.post().uri(URI.create(url))
                     .headers(this::auth)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(payload)
@@ -95,7 +96,9 @@ public class GitHubService {
     }
 
     private String get(String url) {
-        return http.get().uri(url).headers(this::auth).retrieve().body(String.class);
+        // URI.create usa a URL como veio da API do GitHub, sem tratar como template:
+        // assim a barra do caminho (ex: samples/Arquivo.java) nao vira %2F e some o 404.
+        return http.get().uri(URI.create(url)).headers(this::auth).retrieve().body(String.class);
     }
 
     private void auth(HttpHeaders h) {
