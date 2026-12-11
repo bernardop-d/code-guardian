@@ -1,0 +1,41 @@
+name: Code Guardian
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  quality-gate:
+    name: Quality gate de PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build do jar
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -ntp -DskipTests package
+
+      - name: Revisar o PR e comentar o veredito
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          java -jar target/code-guardian-0.0.1-SNAPSHOT.jar \
+            --spring.main.web-application-type=none \
+            --spring.main.banner-mode=off \
+            --codeguardian.ci.owner='${{ github.repository_owner }}' \
+            --codeguardian.ci.repo='${{ github.event.repository.name }}' \
+            --codeguardian.ci.pr='${{ github.event.pull_request.number }}'

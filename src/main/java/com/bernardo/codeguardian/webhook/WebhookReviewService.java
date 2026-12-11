@@ -38,7 +38,12 @@ public class WebhookReviewService {
         this.audit = audit;
     }
 
-    public void reviewPullRequest(String owner, String repo, int number) {
+    /**
+     * Revisa o PR e comenta o veredito. Devolve o {@link ReviewOutcome} (pra quem precisa
+     * saber PASS/BLOCK, como o modo CI), ou {@code null} se a revisao nao rodou (sem token,
+     * PR sem arquivos ou erro). O controller do webhook ignora o retorno.
+     */
+    public ReviewOutcome reviewPullRequest(String owner, String repo, int number) {
         String runId = UUID.randomUUID().toString().substring(0, 8);
         audit.record(runId, "WEBHOOK", "sistema", "PR #" + number + " de " + owner + "/" + repo);
 
@@ -46,13 +51,13 @@ public class WebhookReviewService {
             log.warn("GITHUB_TOKEN nao configurado: recebi o PR #{} de {}/{}, mas nao vou buscar os "
                     + "arquivos nem comentar.", number, owner, repo);
             audit.record(runId, "WEBHOOK", "sistema", "Sem GITHUB_TOKEN: revisao nao executada.");
-            return;
+            return null;
         }
 
         List<GitHubService.PrFile> files = github.listPullRequestFiles(owner, repo, number);
         if (files.isEmpty()) {
             log.info("PR #{} sem arquivos para revisar.", number);
-            return;
+            return null;
         }
 
         Path prDir = workspace.projectRoot().resolve(".pr-workspace").resolve(repo + "-" + number);
@@ -67,8 +72,10 @@ public class WebhookReviewService {
             github.postComment(owner, repo, number, formatComment(outcome));
             audit.record(runId, "WEBHOOK", "sistema",
                     "Veredito comentado no PR #" + number + ": " + (outcome.passed() ? "PASS" : "BLOCK"));
+            return outcome;
         } catch (Exception e) {
             log.error("Erro revisando o PR #{}", number, e);
+            return null;
         } finally {
             workspace.setReviewDir(anterior);
         }
