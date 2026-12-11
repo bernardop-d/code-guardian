@@ -66,6 +66,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Forca a saida do app em UTF-8 pra os acentos nao virarem "?" ou mojibake
+                         (c├│digo). Precisa que o console tambem esteja em UTF-8: terminal com
+                         chcp 65001, ou o encoding do console da IDE em UTF-8. -->
+                    <jvmArguments>-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dfile.encoding=UTF-8</jvmArguments>
+                </configuration>
             </plugin>
         </plugins>
     </build>
