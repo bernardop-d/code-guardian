@@ -19,6 +19,10 @@ ferramenta (listar arquivos, ler um arquivo), o meu codigo executa, devolve o
 resultado, e ele continua ate terminar. Quem executa as acoes e o codigo, nao o
 modelo. O modelo so pede.
 
+E isso nao fica so na teoria: empacotei o quality gate numa GitHub Action, entao
+essa orquestracao de agentes roda de verdade nos PRs de qualquer repo, comentando
+o veredito e virando status check com uma linha no workflow.
+
 ## Como foi montado
 
 ```
